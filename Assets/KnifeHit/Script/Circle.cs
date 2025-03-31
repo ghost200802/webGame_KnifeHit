@@ -1,8 +1,13 @@
 ﻿
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
+using UomaWeb;
+using Random = UnityEngine.Random;
+
 [RequireComponent(typeof(SpriteRenderer))]
 public class Circle : MonoBehaviour {
 
@@ -111,7 +116,7 @@ public class Circle : MonoBehaviour {
 			LeanTween.moveLocalY (gameObject, 0.1f, 0.05f).setLoopPingPong(1);
 		if (hitedKnife.Count >= totalKnife) {
 				if (!GameManager.isGameOver) {
-					StartCoroutine (RelaseAllKnife ());
+					StartCoroutine (CompleteLevel ());
 					SoundManager.instance.PlaySingle (LasthitSfx);
 				}
 			} else {
@@ -130,7 +135,7 @@ public class Circle : MonoBehaviour {
 
 	}
 
-	public IEnumerator RelaseAllKnife()
+	public IEnumerator CompleteLevel()
 	{
 		LeanTween.cancel (gameObject);
 		if (!isBoss) {
@@ -168,10 +173,33 @@ public class Circle : MonoBehaviour {
 		}
 
 		GetComponent<CircleCollider2D> ().enabled = false;
-		yield return new WaitForSeconds (1.5f);
-		GamePlayManager.instance.NextLevel ();
-
+		
+		yield return CompleteLevel(() =>
+		{
+			GamePlayManager.instance.NextLevel();
+		});
 	}
+
+	public IEnumerator CompleteLevel(Action callback)
+	{
+		yield return UomaController.Instance.CompleteLevel(GameManager.Stage, 3, (result) =>
+		{
+			if (result.successCode == 0)
+			{
+				callback?.Invoke();
+				if (result.currLevel == GameManager.Stage)
+				{
+					Debug.Log($"New High Level: {GameManager.Stage}");
+				}
+			}
+			else
+			{
+				//do retry
+				StartCoroutine(CompleteLevel(callback));
+			}
+		});
+	}
+	
 	public void destroyMeAndAllKnives()
 	{
 		foreach (Knife item in hitedKnife) {

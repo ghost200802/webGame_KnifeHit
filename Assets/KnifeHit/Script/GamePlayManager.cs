@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using EasyMobile;
+using UomaWeb;
 
 public class GamePlayManager : MonoBehaviour {
 
@@ -54,6 +55,9 @@ public class GamePlayManager : MonoBehaviour {
 	Circle currentCircle;
 	Knife currentKnife;
 	bool usedAdContinue;
+	
+	private bool isCountinueClicked;
+	
 	public int totalSpawnKnife
 	{
 		get
@@ -78,7 +82,7 @@ public class GamePlayManager : MonoBehaviour {
 	}
 	void Start () {
 		startGame ();
-        CUtils.ShowInterstitialAd();
+        //CUtils.ShowInterstitialAd();
     }
 
     private void OnEnable()
@@ -288,7 +292,8 @@ public class GamePlayManager : MonoBehaviour {
 	public IEnumerator showAdPopup()
 	{
 		adsShowView.SetActive (true);
-		adSocreLbl.text = GameManager.score+"";
+		isCountinueClicked = false;
+		adSocreLbl.text = $"{GameManager.score}";
 		SoundManager.instance.PlayTimerSound ();
 		for (float i=1f; i>0; i-=0.01f) 
 		{
@@ -298,6 +303,47 @@ public class GamePlayManager : MonoBehaviour {
 		CancleAdsShow ();
 		SoundManager.instance.StopTimerSound ();
 	}
+
+	public void OnDoContinue()
+	{
+		if (isCountinueClicked)
+		{
+			return;
+		}
+		isCountinueClicked = true;
+		
+		doneWatchingAd = false;
+		SoundManager.instance.StopTimerSound();
+		SoundManager.instance.PlaybtnSfx();
+		usedAdContinue = true;
+		StopCoroutine(currentShowingAdsPopup);
+
+
+		StartCoroutine(UomaController.Instance.BuyGameItem("undo", 1, (result) =>
+		{
+			if (result.successCode == 0)
+			{
+				StartCoroutine(UomaController.Instance.UseGameItem("undo", (result) =>
+				{
+					if (result.successCode == 0)
+					{
+						doneWatchingAd = true;
+						AdShowSucessfully();
+					}
+					else
+					{
+						isCountinueClicked = false;
+					}
+				}));
+			}
+			else
+			{
+				isCountinueClicked = false;
+			}
+		}));
+		
+	}
+	
 	public void OnShowAds()
 	{
         doneWatchingAd = false;
@@ -306,12 +352,14 @@ public class GamePlayManager : MonoBehaviour {
         SoundManager.instance.PlaybtnSfx();
         usedAdContinue = true;
         StopCoroutine(currentShowingAdsPopup);
-
-#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
-        AdmobController.instance.ShowRewardBasedVideo();
-#else
+        
         HandleRewardBasedVideoRewarded(null, null);
-#endif
+
+// #if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+//         AdmobController.instance.ShowRewardBasedVideo();
+// #else
+//         HandleRewardBasedVideoRewarded(null, null);
+// #endif
     }
 	public  void AdShowSucessfully()
     {

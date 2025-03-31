@@ -46,29 +46,29 @@ public class AdmobController : MonoBehaviour
 
     public void RequestBanner()
     {
-        // These ad units are configured to always serve test ads.
-#if UNITY_EDITOR
-        string adUnitId = "unused";
-#elif UNITY_ANDROID
-        string adUnitId = GameConfig.instance.admob.androidBanner.Trim();
-#elif UNITY_IPHONE
-        string adUnitId = GameConfig.instance.admob.iosBanner.Trim();
-#else
-        string adUnitId = "unexpected_platform";
-#endif
-
-        // Create a 320x50 banner at the top of the screen.
-        this.bannerView = new BannerView(adUnitId, AdSize.SmartBanner, AdPosition.Bottom);
-
-        // Register for ad events.
-        this.bannerView.OnAdLoaded += this.HandleAdLoaded;
-        this.bannerView.OnAdFailedToLoad += this.HandleAdFailedToLoad;
-        this.bannerView.OnAdOpening += this.HandleAdOpened;
-        this.bannerView.OnAdClosed += this.HandleAdClosed;
-        this.bannerView.OnAdLeavingApplication += this.HandleAdLeftApplication;
-
-        // Load a banner ad.
-        this.bannerView.LoadAd(this.CreateAdRequest());
+//         // These ad units are configured to always serve test ads.
+// #if UNITY_EDITOR
+//         string adUnitId = "unused";
+// #elif UNITY_ANDROID
+//         string adUnitId = GameConfig.instance.admob.androidBanner.Trim();
+// #elif UNITY_IPHONE
+//         string adUnitId = GameConfig.instance.admob.iosBanner.Trim();
+// #else
+//         string adUnitId = "unexpected_platform";
+// #endif
+//
+//         // Create a 320x50 banner at the top of the screen.
+//         this.bannerView = new BannerView(adUnitId, AdSize.SmartBanner, AdPosition.Bottom);
+//
+//         // Register for ad events.
+//         this.bannerView.OnAdLoaded += this.HandleAdLoaded;
+//         this.bannerView.OnAdFailedToLoad += this.HandleAdFailedToLoad;
+//         this.bannerView.OnAdOpening += this.HandleAdOpened;
+//         this.bannerView.OnAdClosed += this.HandleAdClosed;
+//         this.bannerView.OnAdLeavingApplication += this.HandleAdLeftApplication;
+//
+//         // Load a banner ad.
+//         this.bannerView.LoadAd(this.CreateAdRequest());
     }
 
     public void RequestInterstitial()
@@ -135,19 +135,19 @@ public class AdmobController : MonoBehaviour
 
     public void ShowBanner()
     {
-        if (CUtils.IsBuyItem()) return;
-        if (bannerView != null)
-        {
-            bannerView.Show();
-        }
+        // if (CUtils.IsBuyItem()) return;
+        // if (bannerView != null)
+        // {
+        //     bannerView.Show();
+        // }
     }
 
     public void HideBanner()
     {
-        if (bannerView != null)
-        {
-            bannerView.Hide();
-        }
+        // if (bannerView != null)
+        // {
+        //     bannerView.Hide();
+        // }
     }
 
     public bool ShowInterstitial()

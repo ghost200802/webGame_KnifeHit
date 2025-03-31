@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UomaWeb;
 
 public class GeneralFunction : MonoBehaviour {
 
@@ -20,24 +21,26 @@ public class GeneralFunction : MonoBehaviour {
 			intance = this;
 			DontDestroyOnLoad (this.gameObject);
 
-			GeneralFunction.intance.appleLbl.text = GameManager.Apple + "";
+			
 		}
 	}
 	void Update()
 	{
-		if (Input.GetKeyUp (KeyCode.Escape)) {
-				if((Time.time-EscTime) < 3f)
-				{
-					Application.Quit ();
-				}
-				else 
-				{
-					Toast.instance.ShowMessage ("Press again to exit game", 2f);
-					EscTime = Time.time;
+		if (Input.GetKeyUp (KeyCode.Escape))
+		{
+			if((Time.time-EscTime) < 3f)
+			{
+				Application.Quit ();
+			}
+			else 
+			{
+				Toast.instance.ShowMessage ("Press again to exit game", 2f);
+				EscTime = Time.time;
 
-				}
 			}
 		}
+		GeneralFunction.intance.appleLbl.text = $"{UomaDataManager.GetVirtualCurrency()}";
+	}
 
 	public void LoadSceneByName(string sceneName)
 	{
