@@ -40,6 +40,7 @@ public class GamePlayManager : MonoBehaviour {
 	public GameObject adsShowView;
 	public Image adTimerImage;
 	public Text adSocreLbl;
+	public Text undoPrice;
 
 
 	[Header("GameOver Popup")]
@@ -294,6 +295,7 @@ public class GamePlayManager : MonoBehaviour {
 		adsShowView.SetActive (true);
 		isCountinueClicked = false;
 		adSocreLbl.text = $"{GameManager.score}";
+		undoPrice.text = $"x{GameHelper.GetItemPrice("undo")}";
 		SoundManager.instance.PlayTimerSound ();
 		for (float i=1f; i>0; i-=0.01f) 
 		{
